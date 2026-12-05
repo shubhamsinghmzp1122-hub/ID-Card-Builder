@@ -1,3 +1,4 @@
+/*
 // Live delivery ke time isko false kar dena — Quick Test (Dev Mode) box hide ho jayega
 const SHOW_DEMO_PANEL = true;
 
