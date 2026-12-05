@@ -1,3 +1,4 @@
+/*
 // Abhi standalone testing ke liye false hai; Login page connect hone par true kar denge
 const STRICT_AUTH = false;
 
