@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Master Dashboard - ID Card Print &amp; Control Studio</title>
+  <link rel="stylesheet" href="owner.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand-area">
+        <span class="owner-badge">OWNER MASTER</span>
+        <div>
+          <h1>ID Card Print &amp; Control Dashboard</h1>
+          <p id="ownerProfileInfo" class="sub-info">Logged in as Main Owner</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="logoutBtn" class="btn-outline">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container no-print">
+    <!-- Master Overview Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Super Admins</span>
+        <strong id="statSuperAdmins">0</strong>
+        <span id="statSuperAdminsSub" class="stat-sub">0 Active • 0 Blocked</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Total Schools</span>
+        <strong id="statSchools">0</strong>
+        <span id="statSchoolsSub" class="stat-sub">0 Active • 0 Blocked</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Total Students</span>
+        <strong id="statStudents">0</strong>
+        <span id="statStudentsSub" class="stat-sub">Across all schools</span>
+      </div>
+
+      <div class="stat-card stat-highlight">
+        <span class="stat-label">Pending Print Queue</span>
+        <strong id="statPendingPrint">0</strong>
+        <span id="statPrintedSub" class="stat-sub">0 Already Printed</span>
+      </div>
+    </section>
+
+    <!-- Dashboard Tab Navigation -->
+    <nav class="tab-nav" aria-label="Owner Dashboard Sections">
+      <button type="button" class="tab-btn active" data-tab="tab-superadmins">
+        Super Admins <span id="tabCountSa" class="tab-pill">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-schools">
+        All Schools <span id="tabCountSchools" class="tab-pill">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-students">
+        Students &amp; Print Desk <span id="tabCountStudents" class="tab-pill">0</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================
+         TAB 1: SUPER ADMINS (RESELLERS) MANAGEMENT
+         ========================================================= -->
+    <section id="tab-superadmins" class="tab-panel active">
+      <div class="workspace-grid">
+        <!-- Create / Edit Super Admin Form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 id="saFormHeading">Create New Super Admin</h2>
+              <p class="card-sub">Login ID &amp; password bana kar reseller ko dein</p>
+            </div>
+            <span id="saEditBadge" class="badge badge-warn hidden">Editing Mode</span>
+          </div>
+
+          <form id="superAdminForm">
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="saFullName">Full Name *</label>
+                <input type="text" id="saFullName" placeholder="e.g. Rohit Kumar" required />
+              </div>
+
+              <div class="field-group">
+                <label for="saAgencyName">Agency / Area Name</label>
+                <input type="text" id="saAgencyName" placeholder="e.g. Sonbhadra Zone" />
+              </div>
+
+              <div class="field-group">
+                <label for="saPhone">Mobile Number</label>
+                <input type="tel" id="saPhone" placeholder="e.g. 9876543210" />
+              </div>
+
+              <div class="field-group">
+                <label for="saEmail">Login Email *</label>
+                <input type="email" id="saEmail" placeholder="e.g. rohit@reseller.in" required />
+              </div>
+
+              <div class="field-group full-span">
+                <label for="saPassword">Login Password *</label>
+                <div class="password-row">
+                  <input type="text" id="saPassword" placeholder="Min 6 characters" required />
+                  <button type="button" id="genSaPassBtn" class="btn-tiny">Auto Generate</button>
+                </div>
+              </div>
+
+              <div class="field-group full-span">
+                <label for="saNotes">Owner Note (Optional)</label>
+                <input type="text" id="saNotes" placeholder="e.g. Rate ₹25/card, payment clear" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="saveSaBtn" class="btn-primary">Create Super Admin</button>
+              <button type="button" id="cancelSaEditBtn" class="btn-secondary hidden">Cancel Edit</button>
+              <button type="button" id="resetSaFormBtn" class="btn-secondary">Reset</button>
+            </div>
+            <p id="ownerSaFormStatus" class="status-msg" role="status"></p>
+          </form>
+        </div>
+
+        <!-- Super Admins List -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Super Admins List (<span id="filteredSaCount">0</span>)</h2>
+              <p class="card-sub">Block/Unblock, edit ya login credentials copy karein</p>
+            </div>
+          </div>
+
+          <div class="filter-bar two-col">
+            <input type="search" id="searchSaInput" placeholder="Search name, email, zone..." />
+            <select id="filterSaStatus" aria-label="Filter Super Admins by Status">
+              <option value="ALL">All Status</option>
+              <option value="active">Active Only</option>
+              <option value="blocked">Blocked Only</option>
+            </select>
+          </div>
+
+          <div id="superAdminList" class="stack-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 2: ALL SCHOOLS DIRECT CONTROL
+         ========================================================= -->
+    <section id="tab-schools" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>All Schools Control (<span id="filteredOwnerSchoolCount">0</span>)</h2>
+            <p class="card-sub">Kisi bhi school ko directly block/unblock karein ya config dekhein</p>
+          </div>
+        </div>
+
+        <div class="filter-bar three-col">
+          <input type="search" id="searchOwnerSchool" placeholder="Search school name, address or email..." />
+          <select id="filterSchoolBySa" aria-label="Filter Schools by Super Admin">
+            <option value="ALL">All Super Admins</option>
+          </select>
+          <select id="filterOwnerSchoolStatus" aria-label="Filter Schools by Status">
+            <option value="ALL">All Status</option>
+            <option value="active">Active Only</option>
+            <option value="blocked">Blocked Only</option>
+          </select>
+        </div>
+
+        <div id="ownerSchoolsList" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 3: STUDENTS & ID CARD PRINT DESK
+         ========================================================= -->
+    <section id="tab-students" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Students &amp; ID Card Print Desk (<span id="filteredOwnerStuCount">0</span>)</h2>
+            <p class="card-sub">School aur Class filter karein, card preview dekhein aur print sheet nikalein</p>
+          </div>
+        </div>
+
+        <!-- Multi-level Filters -->
+        <div class="filter-bar five-col">
+          <select id="filterStuBySa" aria-label="Filter by Super Admin">
+            <option value="ALL">All Super Admins</option>
+          </select>
+          <select id="filterStuBySchool" aria-label="Filter by School">
+            <option value="ALL">All Schools</option>
+          </select>
+          <select id="filterStuByClass" aria-label="Filter by Class">
+            <option value="ALL">All Classes</option>
+          </select>
+          <select id="filterStuPrintStatus" aria-label="Filter by Print Status">
+            <option value="ALL">All Print Status</option>
+            <option value="pending">Pending Print</option>
+            <option value="printed">Printed</option>
+          </select>
+          <input type="search" id="searchStudentInput" placeholder="Search student, Adm No, Roll..." />
+        </div>
+
+        <!-- Bulk Print & Status Action Bar -->
+        <div class="print-toolbar">
+          <div class="toolbar-left">
+            <label class="select-all-label">
+              <input type="checkbox" id="selectAllStudents" />
+              Select All (<span id="selectedStuCount">0</span> selected)
+            </label>
+          </div>
+
+          <div class="toolbar-right">
+            <select id="printLayoutSelect" class="compact-select" aria-label="Print Card Layout">
+              <option value="auto">Layout: School Default</option>
+              <option value="horizontal">Force Horizontal</option>
+              <option value="vertical">Force Vertical</option>
+            </select>
+            <button type="button" id="btnMarkPrinted" class="btn-action btn-unblock">Mark Printed</button>
+            <button type="button" id="btnMarkPending" class="btn-action btn-edit">Mark Pending</button>
+            <button type="button" id="openPrintSheetBtn" class="btn-print-main">Print Preview Sheet</button>
+          </div>
+        </div>
+
+        <p id="printDeskStatus" class="status-msg" role="status"></p>
+
+        <!-- Students List -->
+        <div id="ownerStudentsList" class="student-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       UNIVERSAL DETAIL MODAL (SUPER ADMIN / SCHOOL / STUDENT)
+       ========================================================= -->
+  <div id="ownerDetailModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modalDetailTitle">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div>
+          <span id="modalRoleTag" class="badge">Details</span>
+          <h2 id="modalDetailTitle">Record Details</h2>
+        </div>
+        <button type="button" id="closeOwnerModalBtn" class="btn-close" aria-label="Close">✕</button>
+      </div>
+      <div id="ownerDetailBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PRINT-READY A4 SHEET MODAL (FOR ID CARD PRINTING)
+       ========================================================= -->
+  <div id="printSheetModal" class="print-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="printSheetTitle">
+    <div class="print-modal-shell">
+      <div class="print-modal-header no-print">
+        <div>
+          <h2 id="printSheetTitle">ID Card Print Sheet Preview</h2>
+          <p id="printSheetMeta" class="card-sub">Ready for A4 Print / Save as PDF</p>
+        </div>
+        <div class="print-header-actions">
+          <button type="button" id="btnTriggerPrint" class="btn-print-main">Print Now</button>
+          <button type="button" id="closePrintSheetBtn" class="btn-secondary">Close</button>
+        </div>
+      </div>
+
+      <!-- Printable Area -->
+      <div id="printSheetContainer" class="print-sheet-area"></div>
+    </div>
+  </div>
+
+  <script src="owner.js"></script>
+</body>
+</html>

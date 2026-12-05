@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin Panel - School ID Card Manager</title>
+  <link rel="stylesheet" href="super_admin.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-area">
+        <span class="role-badge">SUPER ADMIN</span>
+        <div>
+          <h1>School Onboarding &amp; Config Panel</h1>
+          <p id="saProfileInfo" class="sub-info">Logged in as Super Admin</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="logoutBtn" class="btn-outline">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Quick Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Schools</span>
+        <strong id="statTotalSchools">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Active Schools</span>
+        <strong id="statActiveSchools" class="text-success">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Blocked Schools</span>
+        <strong id="statBlockedSchools" class="text-danger">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Total Students</span>
+        <strong id="statTotalStudents">0</strong>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Left Side: Add / Edit School & Configure ID Card Fields -->
+      <section class="card form-section">
+        <div class="card-header">
+          <div>
+            <h2 id="formHeading">1. Add New School &amp; Setup ID Card</h2>
+            <p class="card-sub">Jo options school bolega, wahi tick karke save karein</p>
+          </div>
+          <span id="editModeBadge" class="badge badge-warn hidden">Editing Mode</span>
+        </div>
+
+        <form id="schoolConfigForm">
+          <!-- Block A: School Basic & Header Info -->
+          <div class="sub-section">
+            <h3 class="sub-title">A. School Details (Fixed on ID Card)</h3>
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="saSchoolName">School Name *</label>
+                <input type="text" id="saSchoolName" placeholder="e.g. St. Xavier's Public School" required />
+              </div>
+
+              <div class="field-group">
+                <label for="saSession">Academic Session *</label>
+                <input type="text" id="saSession" value="2026 - 2027" placeholder="e.g. 2026 - 2027" required />
+              </div>
+
+              <div class="field-group">
+                <label for="saBoardInfo">Board / Affiliation &amp; No.</label>
+                <input type="text" id="saBoardInfo" placeholder="e.g. Affiliated to CBSE | No: 2130987" />
+              </div>
+
+              <div class="field-group">
+                <label for="saCardLayout">ID Card Layout Preference</label>
+                <select id="saCardLayout">
+                  <option value="horizontal">Horizontal Only</option>
+                  <option value="vertical">Vertical Only</option>
+                  <option value="both" selected>Both (Horizontal &amp; Vertical)</option>
+                </select>
+              </div>
+
+              <div class="field-group full-span">
+                <label for="saSchoolAddress">School Full Address &amp; Contact *</label>
+                <input type="text" id="saSchoolAddress" placeholder="Full address, city, state, PIN, phone / email" required />
+              </div>
+
+              <div class="field-group full-span">
+                <label for="saClasses">Allowed Classes (Comma separated) *</label>
+                <input type="text" id="saClasses" value="Nursery, LKG, UKG, Class 1, Class 2, Class 3, Class 4, Class 5, Class 6, Class 7, Class 8, Class 9, Class 10" placeholder="e.g. Nursery, LKG, Class 1, Class 2..." required />
+              </div>
+
+              <div class="field-group">
+                <label for="saSchoolLogo">School Logo (Optional)</label>
+                <input type="file" id="saSchoolLogo" accept="image/*" />
+                <img id="saLogoPreview" class="upload-thumb hidden" alt="School Logo Preview" />
+              </div>
+
+              <div class="field-group">
+                <label for="saPrincipalSign">Principal Signature (Optional)</label>
+                <input type="file" id="saPrincipalSign" accept="image/*" />
+                <img id="saSignPreview" class="upload-thumb hidden" alt="Principal Sign Preview" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Block B: School Login Credentials -->
+          <div class="sub-section">
+            <h3 class="sub-title">B. School Login Credentials (School ko dene ke liye)</h3>
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="saSchoolEmail">School Login Email *</label>
+                <input type="email" id="saSchoolEmail" placeholder="e.g. stxaviers@school.in" required />
+              </div>
+
+              <div class="field-group">
+                <label for="saSchoolPassword">School Login Password *</label>
+                <div class="password-row">
+                  <input type="text" id="saSchoolPassword" placeholder="Min 6 characters" required />
+                  <button type="button" id="generatePassBtn" class="btn-tiny">Auto</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Block C: Default Card Footer & Back Side Text -->
+          <div class="sub-section">
+            <h3 class="sub-title">C. Default Validity &amp; Back Side Text</h3>
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="saValidUpto">Valid Upto / Issue Text</label>
+                <input type="text" id="saValidUpto" value="VALID UPTO MARCH 2027" />
+              </div>
+
+              <div class="field-group">
+                <label for="saSchoolTiming">School Timing</label>
+                <input type="text" id="saSchoolTiming" value="08:00 AM - 02:00 PM" />
+              </div>
+
+              <div class="field-group full-span">
+                <label for="saReturnNotice">Return Notice (Back Side)</label>
+                <input type="text" id="saReturnNotice" value="If found, please return to the school office." />
+              </div>
+
+              <div class="field-group full-span">
+                <label for="saGeneralRules">General Rules (Back Side)</label>
+                <input type="text" id="saGeneralRules" value="Wearing the ID card daily is compulsory. Duplicate card fee applies on loss." />
+              </div>
+            </div>
+          </div>
+
+          <!-- Block D: Dynamic Field Selection Checkboxes (100% synced with school.html) -->
+          <div class="sub-section">
+            <div class="sub-header-row">
+              <h3 class="sub-title">D. Select ID Card Options for This School</h3>
+              <div class="quick-preset-btns">
+                <button type="button" id="btnPresetStandard" class="btn-tiny">Standard</button>
+                <button type="button" id="btnPresetAll" class="btn-tiny">Select All</button>
+              </div>
+            </div>
+
+            <div class="checkbox-groups">
+              <!-- School Details -->
+              <fieldset class="cb-box">
+                <legend>School Details (Top / Header)</legend>
+                <label><input type="checkbox" class="field-toggle" data-key="schoolName" checked /> School Name</label>
+                <label><input type="checkbox" class="field-toggle" data-key="schoolLogo" checked /> School Logo</label>
+                <label><input type="checkbox" class="field-toggle" data-key="boardInfo" checked /> Board / Affiliation</label>
+                <label><input type="checkbox" class="field-toggle" data-key="schoolAddress" checked /> School Address &amp; Contact</label>
+                <label><input type="checkbox" class="field-toggle" data-key="session" checked /> Academic Session</label>
+              </fieldset>
+
+              <!-- Student Basic Details -->
+              <fieldset class="cb-box">
+                <legend>Student Basic Details (Front Side)</legend>
+                <label><input type="checkbox" class="field-toggle" data-key="photo" checked /> Student Photo</label>
+                <label><input type="checkbox" class="field-toggle" data-key="studentName" checked /> Student Name</label>
+                <label><input type="checkbox" class="field-toggle" data-key="classSection" checked /> Class &amp; Section</label>
+                <label><input type="checkbox" class="field-toggle" data-key="rollNo" checked /> Roll Number</label>
+                <label><input type="checkbox" class="field-toggle" data-key="admissionNo" checked /> Admission / SR Number</label>
+                <label><input type="checkbox" class="field-toggle" data-key="dob" checked /> Date of Birth (DOB)</label>
+                <label><input type="checkbox" class="field-toggle" data-key="gender" /> Gender</label>
+                <label><input type="checkbox" class="field-toggle" data-key="house" /> House (Red/Blue/Green/Yellow)</label>
+              </fieldset>
+
+              <!-- Parent & Contact Details -->
+              <fieldset class="cb-box">
+                <legend>Parent &amp; Contact Details</legend>
+                <label><input type="checkbox" class="field-toggle" data-key="fatherName" checked /> Father's Name</label>
+                <label><input type="checkbox" class="field-toggle" data-key="motherName" /> Mother's Name</label>
+                <label><input type="checkbox" class="field-toggle" data-key="guardianName" /> Guardian Name</label>
+                <label><input type="checkbox" class="field-toggle" data-key="mobile" checked /> Mobile Number</label>
+                <label><input type="checkbox" class="field-toggle" data-key="emergencyPhone" /> Emergency Contact Number</label>
+                <label><input type="checkbox" class="field-toggle" data-key="address" checked /> Address (with PIN Code)</label>
+              </fieldset>
+
+              <!-- Health & Safety -->
+              <fieldset class="cb-box">
+                <legend>Health &amp; Safety Details</legend>
+                <label><input type="checkbox" class="field-toggle" data-key="bloodGroup" checked /> Blood Group</label>
+                <label><input type="checkbox" class="field-toggle" data-key="medicalInfo" /> Medical Info / Allergy</label>
+              </fieldset>
+
+              <!-- Transport & Hostel -->
+              <fieldset class="cb-box">
+                <legend>Transport &amp; Hostel Details</legend>
+                <label><input type="checkbox" class="field-toggle" data-key="transportMode" /> Transport Mode</label>
+                <label><input type="checkbox" class="field-toggle" data-key="busRoute" /> Bus / Route Number</label>
+                <label><input type="checkbox" class="field-toggle" data-key="pickupStop" /> Pickup / Drop Stop</label>
+                <label><input type="checkbox" class="field-toggle" data-key="hostelDetails" /> Hostel Name &amp; Room No.</label>
+              </fieldset>
+
+              <!-- Official, Govt & Security -->
+              <fieldset class="cb-box">
+                <legend>Official, Govt &amp; Security Details</legend>
+                <label><input type="checkbox" class="field-toggle" data-key="principalSign" checked /> Principal Signature</label>
+                <label><input type="checkbox" class="field-toggle" data-key="validUpto" checked /> Valid Upto / Issue Date</label>
+                <label><input type="checkbox" id="saToggleQrCode" class="field-toggle" data-key="qrCode" checked /> QR Code / Barcode</label>
+                <label><input type="checkbox" class="field-toggle" data-key="penId" /> PEN / APAAR ID</label>
+                <label><input type="checkbox" class="field-toggle" data-key="aadhaarNo" /> Aadhaar Number</label>
+              </fieldset>
+
+              <!-- QR Code Inside Data Checkboxes -->
+              <fieldset id="saQrContentBox" class="cb-box qr-subbox">
+                <legend>QR Code Inside Data (What to Encode)</legend>
+                <label><input type="checkbox" class="qr-data-toggle" data-qr="schoolName" checked /> School Name</label>
+                <label><input type="checkbox" class="qr-data-toggle" data-qr="studentName" checked /> Student Name</label>
+                <label><input type="checkbox" class="qr-data-toggle" data-qr="admissionNo" checked /> Admission / SR No.</label>
+                <label><input type="checkbox" class="qr-data-toggle" data-qr="classSection" checked /> Class &amp; Section</label>
+                <label><input type="checkbox" class="qr-data-toggle" data-qr="rollNo" /> Roll Number</label>
+                <label><input type="checkbox" class="qr-data-toggle" data-qr="mobile" checked /> Mobile Number</label>
+                <label><input type="checkbox" class="qr-data-toggle" data-qr="emergencyPhone" /> Emergency Contact</label>
+                <label><input type="checkbox" class="qr-data-toggle" data-qr="bloodGroup" /> Blood Group</label>
+                <label><input type="checkbox" class="qr-data-toggle" data-qr="penId" /> PEN / APAAR ID</label>
+              </fieldset>
+
+              <!-- Back Side Rules -->
+              <fieldset class="cb-box">
+                <legend>Back Side Rules &amp; Instructions</legend>
+                <label><input type="checkbox" class="field-toggle" data-key="returnNotice" /> Return Notice</label>
+                <label><input type="checkbox" class="field-toggle" data-key="generalRules" /> General Rules</label>
+                <label><input type="checkbox" class="field-toggle" data-key="schoolTiming" /> School Timing</label>
+              </fieldset>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="saveSchoolBtn" class="btn-primary">Create School &amp; Save Config</button>
+            <button type="button" id="cancelEditBtn" class="btn-secondary hidden">Cancel Edit</button>
+            <button type="button" id="resetSchoolFormBtn" class="btn-secondary">Reset</button>
+          </div>
+          <p id="saFormStatus" class="status-msg" role="status"></p>
+        </form>
+      </section>
+
+      <!-- Right Side: Managed Schools List -->
+      <section class="card list-section">
+        <div class="card-header">
+          <div>
+            <h2>2. My Added Schools (<span id="filteredSchoolCount">0</span>)</h2>
+            <p class="card-sub">Edit settings, copy login ya block/unblock karein</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="searchSchoolInput" placeholder="Search school name or email..." />
+          <select id="filterSchoolStatus" aria-label="Filter by Status">
+            <option value="ALL">All Status</option>
+            <option value="active">Active Only</option>
+            <option value="blocked">Blocked Only</option>
+          </select>
+        </div>
+
+        <div id="mySchoolsList" class="school-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- School Detail & Login Credentials Modal -->
+  <div id="schoolDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalSchoolName">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div>
+          <span class="badge">School Configuration Summary</span>
+          <h2 id="modalSchoolName">School Name</h2>
+        </div>
+        <button type="button" id="closeSchoolModalBtn" class="btn-close" aria-label="Close">✕</button>
+      </div>
+      <div id="modalSchoolBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="super_admin.js"></script>
+</body>
+</html>

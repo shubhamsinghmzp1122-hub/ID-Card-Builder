@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ID Card Studio — Secure Login Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Left Showcase Panel (Desktop) / Compact Brand Header (Mobile) -->
+    <aside class="brand-panel">
+      <div class="brand-top">
+        <span class="brand-pill">ID CARD MANAGEMENT SYSTEM</span>
+        <h1>Smart School ID Card Portal</h1>
+        <p class="brand-desc">
+          Ek hi unified portal jahan Owner print control kare, Super Admin schools onboard kare, aur Schools bina galti ke student data aur photos submit karein.
+        </p>
+      </div>
+
+      <div class="role-cards-preview">
+        <div class="role-info-item">
+          <div class="role-dot dot-owner"></div>
+          <div>
+            <strong>Owner Master Panel</strong>
+            <p>Super Admins banayein, kisi ko bhi block/unblock karein, aur A4 print sheet nikalein.</p>
+          </div>
+        </div>
+
+        <div class="role-info-item">
+          <div class="role-dot dot-sa"></div>
+          <div>
+            <strong>Super Admin Panel</strong>
+            <p>Naye schools add karein, custom ID fields aur QR options tick karke school login dein.</p>
+          </div>
+        </div>
+
+        <div class="role-info-item">
+          <div class="role-dot dot-school"></div>
+          <div>
+            <strong>School Data Entry Panel</strong>
+            <p>Fixed school details ke saath class-wise student data, photo aur live SVG preview dekhein.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-footer">
+        <span class="status-indicator"></span>
+        <span>3-Level Role-Based Access • Ready for Live Sync</span>
+      </div>
+    </aside>
+
+    <!-- Right Login Form Panel -->
+    <main class="auth-panel">
+      <div class="auth-card">
+        <!-- Active Session Banner (Shown automatically if user already logged in) -->
+        <div id="activeSessionBanner" class="session-banner hidden">
+          <div class="session-text">
+            <span class="session-tag">ACTIVE SESSION</span>
+            <p>
+              Logged in as <strong id="sessionUserName">User</strong>
+              (<span id="sessionUserRole">Role</span>)
+            </p>
+          </div>
+          <div class="session-actions">
+            <button type="button" id="resumeDashboardBtn" class="btn-resume">Open Dashboard</button>
+            <button type="button" id="switchAccountBtn" class="btn-switch">Logout</button>
+          </div>
+        </div>
+
+        <div class="auth-header">
+          <h2>Sign In to Portal</h2>
+          <p class="auth-sub">Apna registered email aur password dalein</p>
+        </div>
+
+        <!-- Role Selector Tabs (Default: Auto Detect) -->
+        <div class="role-tabs" role="tablist" aria-label="Select Login Role">
+          <button type="button" class="role-tab active" data-role="auto" role="tab" aria-selected="true">Auto</button>
+          <button type="button" class="role-tab" data-role="school" role="tab" aria-selected="false">School</button>
+          <button type="button" class="role-tab" data-role="superadmin" role="tab" aria-selected="false">Super Admin</button>
+          <button type="button" class="role-tab" data-role="owner" role="tab" aria-selected="false">Owner</button>
+        </div>
+
+        <!-- Status / Error Alert Box -->
+        <div id="loginAlert" class="alert-box hidden" role="alert"></div>
+
+        <!-- Main Login Form -->
+        <form id="loginForm" novalidate>
+          <div class="input-group">
+            <label for="loginEmail">Email Address</label>
+            <input
+              type="email"
+              id="loginEmail"
+              name="email"
+              placeholder="name@school.in"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="loginPassword">Password</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="loginPassword"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                id="togglePasswordBtn"
+                class="toggle-pass-btn"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="form-row-between">
+            <label class="remember-label">
+              <input type="checkbox" id="rememberEmail" checked />
+              <span>Remember email</span>
+            </label>
+            <button type="button" id="forgotPassBtn" class="link-btn">Forgot password?</button>
+          </div>
+
+          <button type="submit" id="loginSubmitBtn" class="btn-primary">
+            Sign In to Dashboard
+          </button>
+        </form>
+
+        <!-- Secondary Utility Row -->
+        <div class="auth-footer-links">
+          <button type="button" id="openOwnerSetupBtn" class="muted-link-btn">
+            Master Owner Setup
+          </button>
+          <span class="dot-sep">•</span>
+          <button type="button" id="openHelpFooterBtn" class="muted-link-btn">
+            Login Help
+          </button>
+        </div>
+
+        <!-- Quick Testing Access (Controlled via script.js SHOW_DEMO_PANEL flag) -->
+        <div id="demoAccessBox" class="demo-panel">
+          <div class="demo-head">
+            <span>Quick Test Access (Dev Mode)</span>
+            <button type="button" id="resetDemoDataBtn" class="btn-mini-reset" title="Seed default test accounts">
+              Reset Demo
+            </button>
+          </div>
+          <div class="demo-btn-row">
+            <button type="button" class="btn-demo" data-fill-role="owner">Fill Owner</button>
+            <button type="button" class="btn-demo" data-fill-role="superadmin">Fill Super Admin</button>
+            <button type="button" class="btn-demo" data-fill-role="school">Fill School</button>
+          </div>
+          <p id="demoHintText" class="demo-hint">
+            Kisi bhi button par click karein — email/password auto-fill ho jayega.
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal 1: Forgot Password & Login Help -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div>
+          <span class="modal-badge">SUPPORT &amp; ACCESS</span>
+          <h3 id="helpModalTitle">Password Reset &amp; Login Help</h3>
+        </div>
+        <button type="button" id="closeHelpModalBtn" class="btn-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="help-item">
+          <strong>School Admin hain?</strong>
+          <p>Agar aapka password bhul gaye hain ya account blocked dikha raha hai, toh apne Super Admin (Agent) se contact karein.</p>
+        </div>
+        <div class="help-item">
+          <strong>Super Admin hain?</strong>
+          <p>Password reset ya account unblock karwane ke liye direct Main Owner se contact karein.</p>
+        </div>
+        <div class="help-item">
+          <strong>Main Owner hain?</strong>
+          <p>Neeche "Master Owner Setup" se apna Master Login email/password update kar sakte hain (Firebase connect hone ke baad email reset link bhi chalu ho jayega).</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="closeHelpModalFooterBtn" class="btn-secondary">Samajh Gaya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Master Owner Credential Setup -->
+  <div id="ownerSetupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setupModalTitle">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div>
+          <span class="modal-badge badge-gold">OWNER CONFIG</span>
+          <h3 id="setupModalTitle">Set / Update Master Owner Login</h3>
+        </div>
+        <button type="button" id="closeSetupModalBtn" class="btn-close" aria-label="Close">✕</button>
+      </div>
+
+      <form id="ownerSetupForm" class="modal-body">
+        <div class="input-group">
+          <label for="setupOwnerName">Owner Name *</label>
+          <input type="text" id="setupOwnerName" placeholder="e.g. Bhaiya Print Studio" required />
+        </div>
+
+        <div class="input-group">
+          <label for="setupOwnerEmail">Master Login Email *</label>
+          <input type="email" id="setupOwnerEmail" placeholder="e.g. owner@idcardstudio.in" required />
+        </div>
+
+        <div class="input-group">
+          <label for="setupOwnerPassword">Master Login Password * (Min 6 chars)</label>
+          <input type="text" id="setupOwnerPassword" placeholder="Strong password set karein" required />
+        </div>
+
+        <p id="setupStatusMsg" class="setup-status" role="status"></p>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn-primary">Save Owner Login</button>
+          <button type="button" id="cancelSetupModalBtn" class="btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
