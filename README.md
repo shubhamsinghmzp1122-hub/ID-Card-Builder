@@ -1,53 +1,86 @@
-# Smart School ID Card Management System
+# 🪪 ID Card Studio — Mobile-First School ID Card Builder
 
-A multi-tenant, 3-level role-based web application for managing school ID cards—built with standalone HTML, CSS, and JavaScript. It supports dynamic per-school field configuration, live CR80 SVG ID card previews (Horizontal & Vertical), QR payload selection, and A4 print-ready sheets.
+A clean, fast, mobile-first web application for designing, managing, and exporting print-ready **CR80 School ID Cards** directly from a smartphone or desktop browser — no backend or installation required.
 
----
-
-## System Architecture (3-Level Hierarchy)
-
-1. **Owner Master Panel (`owner.html`)**
-   - Creates, edits, blocks/unblocks, and deletes **Super Admins** (resellers/agents).
-   - Views and directly controls **all schools** across every Super Admin (including block/unblock).
-   - Accesses the **Students & Print Desk** with multi-level filters (Super Admin, School, Class, Print Status, Search).
-   - Tracks `Pending` vs `Printed` card status in bulk.
-   - Generates print-ready **A4 Print Preview Sheets** (CR80 standard size: `85.6mm × 54mm` horizontal / `54mm × 85.6mm` vertical) with automatic page breaks.
-
-2. **Super Admin Panel (`super_admin.html`)**
-   - Onboards new **Schools** with fixed details: School Name, Academic Session, Board/Affiliation, Address, Allowed Classes, Logo, and Principal Signature.
-   - Configures school-specific **Dynamic ID Card Fields** (33 customizable options across Header, Student Basic, Parent/Contact, Health, Transport/Hostel, Official/Govt, and Back-Side Rules).
-   - Selects exact fields to encode inside the **QR Code**.
-   - Sets preferred card orientation (`Horizontal`, `Vertical`, or `Both`).
-   - Generates school login credentials with 1-click copy for WhatsApp sharing, plus Edit/Block/Unblock controls.
-
-3. **School Data Entry Panel (`school.html`)**
-   - Loads locked school details, classes, logo, signature, and enabled fields directly from Super Admin settings.
-   - Displays **only** the form fields enabled for that school (no accidental changes to school settings).
-   - Automatically compresses uploaded student photos in-browser to save storage space.
-   - Renders a **Live SVG ID Card Preview** (front & back side) while typing.
-   - Includes student list with Search, Class, and Print Status filters, plus Edit, Delete, and individual Student Profile modal.
-
-4. **Unified Login Portal (`index.html`)**
-   - Single entry URL for all roles with automatic role detection (`Auto`, `School`, `Super Admin`, `Owner`).
-   - Active session resume banner, Remember Email, Show/Hide Password, and blocked-account protection.
-   - Built-in **Master Owner Setup** modal and **Quick Test (Dev Mode)** auto-fill bar.
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla%20ES6-F7DF1E?style=flat&logo=javascript&logoColor=black)
+![Mobile First](https://img.shields.io/badge/UI-Mobile--First-4338CA?style=flat)
+![Offline Ready](https://img.shields.io/badge/Storage-LocalStorage-15803D?style=flat)
 
 ---
 
-## Project File Structure
+## ✨ Key Features
+
+### 🎨 Live CR80 Card Designer
+- **Horizontal (`856 × 540`) & Vertical (`540 × 856`) Layouts** — instant orientation switch right below the live preview.
+- **Front & Back Side SVG Templates** — complete print-ready back side featuring school rules, timings, return notice, emergency contact, and office address.
+- **Real Scannable Vector QR Code** — dynamically encodes student & school details onto both Front and Back cards as crisp SVG paths.
+- **Auto-Scaling Detail Rows** — automatically adjusts row spacing and font size when multiple student fields are filled so text never clips or overlaps.
+- **High-Resolution PNG Export** — one-tap **Front PNG**, **Back PNG**, or **Both** export at **2× resolution** (`1712 × 1080` / `1080 × 1712`).
+
+### 📱 Clean 3-Tab Mobile App UI
+1. **Create** — collapsible live preview, tap-to-upload auto-compressed student photo, and a clean sectioned form (*Basic Details*, *Parents & Contact*, and collapsible *Extra Details*).
+2. **Students** — saved student directory with instant search (name, roll no., admission no., mobile), class filter, bottom-sheet profile modal, and one-tap Edit/Delete.
+3. **School** — customize school name, session, board tagline, address, logo, principal signature, class list, and **ON/OFF toggles** for every card/form field.
+
+### 💳 Built-in Monetization & Licensing (`billing.js`)
+- **Watermark Protection** — free previews and sample exports include a demo watermark until unlocked.
+- **Dynamic UPI QR Payments** — supports credit packs (*Mini*, *Standard*, *Bulk*) and a *1-Year Unlimited Season Pass*, complete with **Save QR Image**, **Copy UPI ID**, and **WhatsApp Proof** sharing.
+- **Device-Locked Unlock Codes** — each browser receives a unique Device ID; single-use unlock codes verify against that Device ID before crediting cards or activating the Season Pass.
+
+---
+
+## 📂 Project Structure
 
 ```text
-id-card-builder/
-├── index.html          # Unified Login & Role Router
-├── style.css           # Login portal styling
-├── script.js           # Auth, session check, demo seeding & Master Owner setup
-├── owner.html          # Owner Master Dashboard & A4 Print Desk
-├── owner.css           # Owner UI & @media print A4 sheet rules
-├── owner.js            # Super Admin/School control, filters & SVG print sheet builder
-├── super_admin.html    # Super Admin School Onboarding & Field Configurator
-├── super_admin.css     # Super Admin UI styling
-├── super_admin.js      # School CRUD, dynamic field config & credential manager
-├── school.html         # School Student Entry & Live SVG Preview
-├── school.css          # School panel UI styling
-├── school.js           # Locked config loader, photo compression & student CRUD
-└── README.md           # Project documentation
+├── index.html      # 3-tab mobile UI & Front/Back CR80 SVG card templates
+├── style.css       # Clean Indigo-White mobile-first styling & bottom-sheet modals
+├── script.js       # Live card engine, vector QR renderer, student CRUD & PNG export
+├── billing.js      # Watermark lock, dynamic UPI QR modal & device-bound licensing
+└── README.md       # Project documentation
+```
+
+---
+
+## 🚀 Quick Start & Deployment
+
+No build tools or server setup needed:
+
+1. **Clone or download** this repository.
+2. Open `index.html` in any modern browser (Chrome, Edge, Safari, Firefox).
+3. To host live for free, push the files to GitHub and enable **GitHub Pages** (`Settings → Pages → Deploy from branch`).
+
+### Configuration
+Update your UPI ID, WhatsApp number, and license secret inside `billing.js`:
+
+```javascript
+const BILLING_CONFIG = {
+  UPI_ID: "your-upi@bank",
+  UPI_NAME: "ID Card Studio",
+  WHATSAPP_NUMBER: "91XXXXXXXXXX",
+  LICENSE_SECRET: "YOUR_PRIVATE_SECRET_KEY"
+};
+```
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend:** HTML5, CSS3 (Flexbox & Grid), Vanilla JavaScript (ES6+)
+- **Card & Export Engine:** Inline SVG + HTML5 Canvas API (`toDataURL`)
+- **QR Generation:** [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)
+- **Persistence:** Browser `localStorage` with automatic client-side image compression
+
+---
+
+## 👨‍💻 Author
+
+**Shubham Singh**
+
+- 📸 Instagram: [@i_am_shubham_singh_0001](https://www.instagram.com/i_am_shubham_singh_0001?jplx=MWduMDRnY2RlZm1ldQ==)
+- 💻 GitHub: [@shubhamsinghmzp1122-hub](https://github.com/shubhamsinghmzp1122-hub)
+
+---
+
+⭐ *If you find this project useful, consider giving the repository a star!*
