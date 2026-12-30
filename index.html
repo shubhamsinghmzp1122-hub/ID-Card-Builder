@@ -2,236 +2,735 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ID Card Studio — Secure Login Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ID Card Studio</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="page-shell">
-    <!-- Left Showcase Panel (Desktop) / Compact Brand Header (Mobile) -->
-    <aside class="brand-panel">
-      <div class="brand-top">
-        <span class="brand-pill">ID CARD MANAGEMENT SYSTEM</span>
-        <h1>Smart School ID Card Portal</h1>
-        <p class="brand-desc">
-          Ek hi unified portal jahan Owner print control kare, Super Admin schools onboard kare, aur Schools bina galti ke student data aur photos submit karein.
-        </p>
-      </div>
-
-      <div class="role-cards-preview">
-        <div class="role-info-item">
-          <div class="role-dot dot-owner"></div>
-          <div>
-            <strong>Owner Master Panel</strong>
-            <p>Super Admins banayein, kisi ko bhi block/unblock karein, aur A4 print sheet nikalein.</p>
-          </div>
+  <!-- Compact Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="brand-logo-box">
+          <img id="headerLogoImg" class="header-logo hidden" alt="School Logo" />
+          <span id="headerLogoFallback" class="logo-initials">ID</span>
         </div>
-
-        <div class="role-info-item">
-          <div class="role-dot dot-sa"></div>
-          <div>
-            <strong>Super Admin Panel</strong>
-            <p>Naye schools add karein, custom ID fields aur QR options tick karke school login dein.</p>
-          </div>
-        </div>
-
-        <div class="role-info-item">
-          <div class="role-dot dot-school"></div>
-          <div>
-            <strong>School Data Entry Panel</strong>
-            <p>Fixed school details ke saath class-wise student data, photo aur live SVG preview dekhein.</p>
-          </div>
+        <div class="brand-text">
+          <h1 id="headerSchoolName">School Name</h1>
+          <span id="headerSession" class="session-tag">2026 - 2027</span>
         </div>
       </div>
 
-      <div class="brand-footer">
-        <span class="status-indicator"></span>
-        <span>3-Level Role-Based Access • Ready for Live Sync</span>
-      </div>
-    </aside>
+      <button type="button" id="quickSchoolBtn" class="icon-btn" title="School Settings" aria-label="School Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
 
-    <!-- Right Login Form Panel -->
-    <main class="auth-panel">
-      <div class="auth-card">
-        <!-- Active Session Banner (Shown automatically if user already logged in) -->
-        <div id="activeSessionBanner" class="session-banner hidden">
-          <div class="session-text">
-            <span class="session-tag">ACTIVE SESSION</span>
-            <p>
-              Logged in as <strong id="sessionUserName">User</strong>
-              (<span id="sessionUserRole">Role</span>)
-            </p>
-          </div>
-          <div class="session-actions">
-            <button type="button" id="resumeDashboardBtn" class="btn-resume">Open Dashboard</button>
-            <button type="button" id="switchAccountBtn" class="btn-switch">Logout</button>
-          </div>
-        </div>
-
-        <div class="auth-header">
-          <h2>Sign In to Portal</h2>
-          <p class="auth-sub">Apna registered email aur password dalein</p>
-        </div>
-
-        <!-- Role Selector Tabs (Default: Auto Detect) -->
-        <div class="role-tabs" role="tablist" aria-label="Select Login Role">
-          <button type="button" class="role-tab active" data-role="auto" role="tab" aria-selected="true">Auto</button>
-          <button type="button" class="role-tab" data-role="school" role="tab" aria-selected="false">School</button>
-          <button type="button" class="role-tab" data-role="superadmin" role="tab" aria-selected="false">Super Admin</button>
-          <button type="button" class="role-tab" data-role="owner" role="tab" aria-selected="false">Owner</button>
-        </div>
-
-        <!-- Status / Error Alert Box -->
-        <div id="loginAlert" class="alert-box hidden" role="alert"></div>
-
-        <!-- Main Login Form -->
-        <form id="loginForm" novalidate>
-          <div class="input-group">
-            <label for="loginEmail">Email Address</label>
-            <input
-              type="email"
-              id="loginEmail"
-              name="email"
-              placeholder="name@school.in"
-              autocomplete="username"
-              required
-            />
-          </div>
-
-          <div class="input-group">
-            <label for="loginPassword">Password</label>
-            <div class="password-field">
-              <input
-                type="password"
-                id="loginPassword"
-                name="password"
-                placeholder="Enter your password"
-                autocomplete="current-password"
-                required
-              />
-              <button
-                type="button"
-                id="togglePasswordBtn"
-                class="toggle-pass-btn"
-                aria-label="Show password"
-              >
-                Show
+  <main class="app-main">
+    <!-- =======================================================
+         TAB 1: CREATE CARD (PREVIEW + FORM)
+         ======================================================= -->
+    <section id="view-create" class="tab-view active">
+      <div class="create-grid">
+        <!-- Live Card Preview Section -->
+        <div class="card preview-panel">
+          <div class="preview-top-bar">
+            <div class="preview-title-group">
+              <h2>Live Card</h2>
+              <button type="button" id="togglePreviewBtn" class="btn-ghost-sm">Hide</button>
+            </div>
+            <div class="preview-actions">
+              <button type="button" id="downloadCardBtn" class="btn-download">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="downloadBtnText">Front PNG</span>
+              </button>
+              <button type="button" id="downloadBothBtn" class="btn-download-outline" title="Download Front & Back PNG">
+                Both
               </button>
             </div>
           </div>
 
-          <div class="form-row-between">
-            <label class="remember-label">
-              <input type="checkbox" id="rememberEmail" checked />
-              <span>Remember email</span>
-            </label>
-            <button type="button" id="forgotPassBtn" class="link-btn">Forgot password?</button>
+          <div id="previewCollapsible">
+            <div id="cardStage" class="card-stage">
+              <!-- FRONT SIDE SVGs -->
+              <div id="frontSvgWrapper" class="svg-wrapper">
+                <!-- Horizontal Front CR80 SVG (856 x 540) -->
+                <svg id="id-card-horizontal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 540" class="id-svg id-svg-horiz active-svg">
+                  <defs>
+                    <linearGradient id="horiz-header-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#1e1b4b" />
+                      <stop offset="100%" stop-color="#4338ca" />
+                    </linearGradient>
+                    <linearGradient id="horiz-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#6366f1" />
+                      <stop offset="100%" stop-color="#38bdf8" />
+                    </linearGradient>
+                    <clipPath id="horiz-photo-clip">
+                      <rect x="46" y="180" width="180" height="214" rx="14" ry="14" />
+                    </clipPath>
+                    <clipPath id="horiz-logo-clip">
+                      <circle cx="82" cy="68" r="36" />
+                    </clipPath>
+                  </defs>
+
+                  <rect width="856" height="540" rx="20" fill="#ffffff" />
+                  <circle cx="810" cy="480" r="135" fill="#eef2ff" />
+                  <circle cx="725" cy="525" r="85" fill="#e0e7ff" opacity="0.65" />
+
+                  <path d="M 0 20 Q 0 0 20 0 L 836 0 Q 856 0 856 20 L 856 134 L 0 134 Z" fill="url(#horiz-header-grad)" />
+                  <rect x="0" y="134" width="856" height="7" fill="url(#horiz-accent)" />
+
+                  <g id="h-logo-group">
+                    <circle cx="82" cy="68" r="40" fill="#ffffff" />
+                    <text id="h-logo-fallback" x="82" y="73" text-anchor="middle" font-size="13" font-weight="800" fill="#312e81">LOGO</text>
+                    <image id="h-school-logo" href="" x="46" y="32" width="72" height="72" preserveAspectRatio="xMidYMid slice" clip-path="url(#horiz-logo-clip)" />
+                  </g>
+
+                  <text id="school-name" x="142" y="54" font-size="24" font-weight="800" fill="#ffffff" letter-spacing="0.4">SCHOOL NAME</text>
+                  <text id="school-sub" x="142" y="80" font-size="13.5" font-weight="500" fill="#e0e7ff"></text>
+                  <text id="school-address" x="142" y="104" font-size="12.5" fill="#c7d2fe"></text>
+
+                  <g id="h-session-badge">
+                    <rect x="708" y="22" width="122" height="28" rx="14" fill="#ffffff" fill-opacity="0.16" stroke="#a5b4fc" stroke-width="1" />
+                    <text id="session-year" x="769" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2026 - 2027</text>
+                  </g>
+
+                  <g id="h-photo-group">
+                    <rect x="42" y="176" width="188" height="222" rx="16" fill="#f1f5f9" stroke="#4338ca" stroke-width="2.5" />
+                    <text id="h-photo-fallback" x="136" y="292" text-anchor="middle" font-size="13.5" font-weight="700" fill="#94a3b8">PHOTO</text>
+                    <image id="student-photo" href="" x="46" y="180" width="180" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#horiz-photo-clip)" />
+                  </g>
+
+                  <g id="h-blood-badge">
+                    <rect x="66" y="414" width="140" height="32" rx="16" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5" />
+                    <text id="blood-group" x="136" y="435" text-anchor="middle" font-size="14" font-weight="700" fill="#dc2626">Blood: --</text>
+                  </g>
+
+                  <text id="student-name" x="262" y="198" font-size="25" font-weight="800" fill="#0f172a">STUDENT NAME</text>
+                  <rect x="262" y="210" width="420" height="2" fill="#e2e8f0" />
+
+                  <g id="h-dynamic-rows"></g>
+
+                  <!-- Real Vector QR Code (Horizontal Front) -->
+                  <g id="h-qr-group">
+                    <rect x="706" y="216" width="114" height="114" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                    <g id="h-qr-code"></g>
+                    <text id="h-qr-summary" x="763" y="346" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">SCAN QR</text>
+                  </g>
+
+                  <g id="h-sign-group">
+                    <image id="h-sign-img" href="" x="698" y="400" width="120" height="40" preserveAspectRatio="xMidYMid meet" />
+                    <line x1="690" y1="444" x2="820" y2="444" stroke="#64748b" stroke-width="1.5" />
+                    <text x="755" y="464" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Principal Signature</text>
+                  </g>
+
+                  <path d="M 0 496 L 856 496 L 856 520 Q 856 540 836 540 L 20 540 Q 0 540 0 520 Z" fill="#1e1b4b" />
+                  <text id="h-footer-text" x="428" y="523" text-anchor="middle" font-size="12.5" font-weight="600" fill="#f8fafc" letter-spacing="0.9">STUDENT IDENTITY CARD</text>
+                </svg>
+
+                <!-- Vertical Front CR80 SVG (540 x 856) -->
+                <svg id="id-card-vertical" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 856" class="id-svg id-svg-vert">
+                  <defs>
+                    <linearGradient id="vert-header-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#1e1b4b" />
+                      <stop offset="100%" stop-color="#4338ca" />
+                    </linearGradient>
+                    <linearGradient id="vert-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#6366f1" />
+                      <stop offset="100%" stop-color="#38bdf8" />
+                    </linearGradient>
+                    <clipPath id="vert-photo-clip">
+                      <circle cx="270" cy="272" r="86" />
+                    </clipPath>
+                    <clipPath id="vert-logo-clip">
+                      <circle cx="270" cy="54" r="30" />
+                    </clipPath>
+                  </defs>
+
+                  <rect width="540" height="856" rx="22" fill="#ffffff" />
+                  <path d="M 0 22 Q 0 0 22 0 L 518 0 Q 540 0 540 22 L 540 228 Q 270 296 0 228 Z" fill="url(#vert-header-grad)" />
+                  <path d="M 0 228 Q 270 296 540 228 L 540 238 Q 270 306 0 238 Z" fill="url(#vert-accent)" />
+
+                  <g id="v-logo-group">
+                    <circle cx="270" cy="54" r="33" fill="#ffffff" />
+                    <text id="v-logo-fallback" x="270" y="59" text-anchor="middle" font-size="12" font-weight="800" fill="#312e81">LOGO</text>
+                    <image id="v-school-logo" href="" x="240" y="24" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#vert-logo-clip)" />
+                  </g>
+
+                  <text id="v-school-name" x="270" y="114" text-anchor="middle" font-size="21.5" font-weight="800" fill="#ffffff" letter-spacing="0.4">SCHOOL NAME</text>
+                  <text id="v-school-sub" x="270" y="138" text-anchor="middle" font-size="13" fill="#e0e7ff"></text>
+                  <text id="v-school-addr" x="270" y="158" text-anchor="middle" font-size="12" fill="#c7d2fe"></text>
+
+                  <g id="v-photo-group">
+                    <circle cx="270" cy="272" r="92" fill="#ffffff" stroke="#4f46e5" stroke-width="4.5" />
+                    <circle cx="270" cy="272" r="86" fill="#f1f5f9" />
+                    <text id="v-photo-fallback" x="270" y="277" text-anchor="middle" font-size="13" font-weight="700" fill="#94a3b8">PHOTO</text>
+                    <image id="v-student-photo" href="" x="184" y="186" width="172" height="172" preserveAspectRatio="xMidYMid slice" clip-path="url(#vert-photo-clip)" />
+                  </g>
+
+                  <g id="v-session-badge">
+                    <rect x="34" y="254" width="110" height="28" rx="14" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.5" />
+                    <text id="v-session" x="89" y="273" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">2026-27</text>
+                  </g>
+
+                  <g id="v-blood-badge">
+                    <rect x="396" y="254" width="110" height="28" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5" />
+                    <text id="v-blood" x="451" y="273" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">Blood: --</text>
+                  </g>
+
+                  <text id="v-student-name" x="270" y="404" text-anchor="middle" font-size="24.5" font-weight="800" fill="#0f172a">STUDENT NAME</text>
+                  <rect x="140" y="416" width="260" height="30" rx="15" fill="#4338ca" />
+                  <text id="v-class" x="270" y="436" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">CLASS / ROLL</text>
+
+                  <rect x="32" y="462" width="476" height="252" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+                  <g id="v-dynamic-rows"></g>
+
+                  <!-- Real Vector QR Code (Vertical Front) -->
+                  <g id="v-qr-group">
+                    <rect x="38" y="722" width="80" height="80" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                    <g id="v-qr-code"></g>
+                  </g>
+
+                  <g id="v-sign-group">
+                    <image id="v-sign-img" href="" x="355" y="734" width="125" height="38" preserveAspectRatio="xMidYMid meet" />
+                    <line x1="340" y1="776" x2="495" y2="776" stroke="#64748b" stroke-width="1.5" />
+                    <text x="417.5" y="796" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Principal Signature</text>
+                  </g>
+
+                  <path d="M 0 814 L 540 814 L 540 834 Q 540 856 518 856 L 22 856 Q 0 856 0 834 Z" fill="#1e1b4b" />
+                  <text id="v-footer-text" x="270" y="840" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" letter-spacing="0.9">STUDENT IDENTITY CARD</text>
+                </svg>
+              </div>
+
+              <!-- BACK SIDE SVGs (PRINT-READY CR80) -->
+              <div id="backSvgWrapper" class="svg-wrapper hidden">
+                <!-- Horizontal Back CR80 SVG (856 x 540) -->
+                <svg id="id-card-back-horizontal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 540" class="id-svg id-svg-horiz active-svg">
+                  <defs>
+                    <linearGradient id="bh-header-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#1e1b4b" />
+                      <stop offset="100%" stop-color="#4338ca" />
+                    </linearGradient>
+                    <linearGradient id="bh-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#6366f1" />
+                      <stop offset="100%" stop-color="#38bdf8" />
+                    </linearGradient>
+                  </defs>
+
+                  <rect width="856" height="540" rx="20" fill="#ffffff" />
+                  <circle cx="790" cy="470" r="140" fill="#eef2ff" />
+
+                  <path d="M 0 20 Q 0 0 20 0 L 836 0 Q 856 0 856 20 L 856 92 L 0 92 Z" fill="url(#bh-header-grad)" />
+                  <rect x="0" y="92" width="856" height="6" fill="url(#bh-accent)" />
+
+                  <text id="bh-school-name" x="42" y="46" font-size="22" font-weight="800" fill="#ffffff" letter-spacing="0.4">SCHOOL NAME</text>
+                  <text id="bh-school-sub" x="42" y="72" font-size="13" font-weight="500" fill="#c7d2fe"></text>
+                  <rect x="708" y="30" width="108" height="28" rx="14" fill="#ffffff" fill-opacity="0.16" stroke="#a5b4fc" stroke-width="1" />
+                  <text x="762" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff" letter-spacing="0.8">BACK SIDE</text>
+
+                  <!-- Left Details Column -->
+                  <g id="bh-rules-group">
+                    <text x="42" y="138" font-size="13" font-weight="800" fill="#4338ca" letter-spacing="0.6">INSTRUCTIONS &amp; RULES</text>
+                    <g id="bh-rules-lines"></g>
+                  </g>
+
+                  <g id="bh-timing-group">
+                    <rect x="42" y="236" width="548" height="44" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+                    <text id="bh-timing-text" x="58" y="263" font-size="14" font-weight="700" fill="#0f172a">School Timing: --</text>
+                  </g>
+
+                  <g id="bh-return-group">
+                    <rect x="42" y="294" width="548" height="72" rx="10" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5" />
+                    <text x="58" y="318" font-size="11.5" font-weight="800" fill="#3730a3" letter-spacing="0.5">IF FOUND, PLEASE RETURN TO</text>
+                    <g id="bh-return-lines"></g>
+                  </g>
+
+                  <g id="bh-contact-block">
+                    <text id="bh-emergency-text" x="42" y="400" font-size="14" font-weight="700" fill="#dc2626"></text>
+                    <text x="42" y="428" font-size="12" font-weight="800" fill="#64748b" letter-spacing="0.5">SCHOOL OFFICE ADDRESS</text>
+                    <g id="bh-address-lines"></g>
+                  </g>
+
+                  <!-- Right Large Scannable QR Box -->
+                  <g id="bh-qr-group">
+                    <rect x="626" y="136" width="188" height="226" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                    <rect x="640" y="150" width="160" height="160" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" />
+                    <g id="bh-qr-code"></g>
+                    <text x="720" y="332" text-anchor="middle" font-size="11" font-weight="800" fill="#312e81" letter-spacing="0.5">SCAN STUDENT QR</text>
+                    <text id="bh-qr-caption" x="720" y="350" text-anchor="middle" font-size="10.5" font-weight="600" fill="#64748b"></text>
+                  </g>
+
+                  <path d="M 0 496 L 856 496 L 856 520 Q 856 540 836 540 L 20 540 Q 0 540 0 520 Z" fill="#1e1b4b" />
+                  <text id="bh-footer-text" x="428" y="523" text-anchor="middle" font-size="12.5" font-weight="600" fill="#f8fafc" letter-spacing="0.9">STUDENT IDENTITY CARD</text>
+                </svg>
+
+                <!-- Vertical Back CR80 SVG (540 x 856) -->
+                <svg id="id-card-back-vertical" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 856" class="id-svg id-svg-vert">
+                  <defs>
+                    <linearGradient id="bv-header-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#1e1b4b" />
+                      <stop offset="100%" stop-color="#4338ca" />
+                    </linearGradient>
+                    <linearGradient id="bv-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#6366f1" />
+                      <stop offset="100%" stop-color="#38bdf8" />
+                    </linearGradient>
+                  </defs>
+
+                  <rect width="540" height="856" rx="22" fill="#ffffff" />
+                  <path d="M 0 22 Q 0 0 22 0 L 518 0 Q 540 0 540 22 L 540 112 L 0 112 Z" fill="url(#bv-header-grad)" />
+                  <rect x="0" y="112" width="540" height="6" fill="url(#bv-accent)" />
+
+                  <text id="bv-school-name" x="270" y="52" text-anchor="middle" font-size="21" font-weight="800" fill="#ffffff" letter-spacing="0.4">SCHOOL NAME</text>
+                  <text id="bv-school-sub" x="270" y="80" text-anchor="middle" font-size="12.5" fill="#c7d2fe"></text>
+
+                  <!-- Top Centered Large Scannable QR Box -->
+                  <g id="bv-qr-group">
+                    <rect x="165" y="142" width="210" height="222" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                    <rect x="184" y="156" width="172" height="172" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" />
+                    <g id="bv-qr-code"></g>
+                    <text id="bv-qr-caption" x="270" y="349" text-anchor="middle" font-size="11.5" font-weight="800" fill="#312e81" letter-spacing="0.4">SCAN STUDENT QR</text>
+                  </g>
+
+                  <!-- Rules & Info Card -->
+                  <rect x="32" y="388" width="476" height="402" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+
+                  <g id="bv-rules-group">
+                    <text x="54" y="422" font-size="12.5" font-weight="800" fill="#4338ca" letter-spacing="0.6">INSTRUCTIONS &amp; RULES</text>
+                    <g id="bv-rules-lines"></g>
+                  </g>
+
+                  <g id="bv-timing-group">
+                    <rect x="52" y="518" width="436" height="42" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" />
+                    <text id="bv-timing-text" x="68" y="544" font-size="13.5" font-weight="700" fill="#0f172a">School Timing: --</text>
+                  </g>
+
+                  <g id="bv-return-group">
+                    <rect x="52" y="574" width="436" height="74" rx="10" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.2" />
+                    <text x="68" y="596" font-size="11" font-weight="800" fill="#3730a3" letter-spacing="0.5">IF FOUND, PLEASE RETURN TO</text>
+                    <g id="bv-return-lines"></g>
+                  </g>
+
+                  <text id="bv-emergency-text" x="54" y="680" font-size="13.5" font-weight="700" fill="#dc2626"></text>
+
+                  <text x="54" y="712" font-size="11.5" font-weight="800" fill="#64748b" letter-spacing="0.5">SCHOOL OFFICE ADDRESS</text>
+                  <g id="bv-address-lines"></g>
+
+                  <path d="M 0 814 L 540 814 L 540 834 Q 540 856 518 856 L 22 856 Q 0 856 0 834 Z" fill="#1e1b4b" />
+                  <text id="bv-footer-text" x="270" y="840" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" letter-spacing="0.9">STUDENT IDENTITY CARD</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Controls placed directly under the card -->
+            <div class="preview-controls">
+              <div class="segmented-control" role="group" aria-label="Card Orientation">
+                <button type="button" id="btnHorizontal" class="seg-btn active" data-layout="horizontal">Horizontal</button>
+                <button type="button" id="btnVertical" class="seg-btn" data-layout="vertical">Vertical</button>
+              </div>
+
+              <div class="segmented-control" role="group" aria-label="Card Side">
+                <button type="button" id="btnSideFront" class="seg-btn active" data-side="front">Front</button>
+                <button type="button" id="btnSideBack" class="seg-btn" data-side="back">Back</button>
+              </div>
+            </div>
+
+            <!-- Live Scannable QR Encoded Text Preview -->
+            <div id="qrPayloadPreview" class="qr-payload-strip"></div>
           </div>
-
-          <button type="submit" id="loginSubmitBtn" class="btn-primary">
-            Sign In to Dashboard
-          </button>
-        </form>
-
-        <!-- Secondary Utility Row -->
-        <div class="auth-footer-links">
-          <button type="button" id="openOwnerSetupBtn" class="muted-link-btn">
-            Master Owner Setup
-          </button>
-          <span class="dot-sep">•</span>
-          <button type="button" id="openHelpFooterBtn" class="muted-link-btn">
-            Login Help
-          </button>
         </div>
 
-        <!-- Quick Testing Access (Controlled via script.js SHOW_DEMO_PANEL flag) -->
-        <div id="demoAccessBox" class="demo-panel">
-          <div class="demo-head">
-            <span>Quick Test Access (Dev Mode)</span>
-            <button type="button" id="resetDemoDataBtn" class="btn-mini-reset" title="Seed default test accounts">
-              Reset Demo
-            </button>
+        <!-- Clean Sectioned Student Entry Form -->
+        <div class="form-panel">
+          <!-- Editing Mode Notice -->
+          <div id="editBanner" class="edit-banner hidden">
+            <div>
+              <span class="edit-dot"></span>
+              <strong id="editBannerText">Editing Student</strong>
+            </div>
+            <button type="button" id="cancelEditBtn" class="btn-cancel-edit">Cancel</button>
           </div>
-          <div class="demo-btn-row">
-            <button type="button" class="btn-demo" data-fill-role="owner">Fill Owner</button>
-            <button type="button" class="btn-demo" data-fill-role="superadmin">Fill Super Admin</button>
-            <button type="button" class="btn-demo" data-fill-role="school">Fill School</button>
-          </div>
-          <p id="demoHintText" class="demo-hint">
-            Kisi bhi button par click karein — email/password auto-fill ho jayega.
+
+          <form id="studentEntryForm" class="student-form">
+            <!-- Photo Upload at Top -->
+            <div class="card photo-card" data-wrap="photo">
+              <input type="file" id="studentPhoto" accept="image/*" class="sr-only" />
+              <label for="studentPhoto" class="photo-dropzone">
+                <div class="photo-avatar-box">
+                  <img id="studentPhotoPreview" class="photo-preview-img hidden" alt="Student Photo" />
+                  <div id="photoPlaceholderIcon" class="photo-placeholder-icon">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                      <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                  </div>
+                </div>
+                <div class="photo-copy">
+                  <strong id="photoUploadTitle">Tap to upload student photo</strong>
+                  <span>Passport photo recommended • Auto compressed</span>
+                </div>
+              </label>
+              <button type="button" id="clearPhotoBtn" class="btn-text-danger hidden">Remove</button>
+            </div>
+
+            <!-- Section 1: Basic Student Info -->
+            <div class="card form-section" id="secBasic">
+              <h3 class="section-title">Basic Details</h3>
+              <div class="form-grid">
+                <div class="field-group full-span" data-wrap="studentName">
+                  <label for="studentName">Student Name *</label>
+                  <input type="text" id="studentName" placeholder="e.g. Aarav Sharma" required />
+                </div>
+
+                <div class="field-group full-span" data-wrap="classSection">
+                  <label for="studentClass">Class &amp; Section *</label>
+                  <div class="class-sec-row">
+                    <select id="studentClass" required>
+                      <option value="">Select Class</option>
+                    </select>
+                    <input type="text" id="studentSection" placeholder="Sec (A)" maxlength="10" />
+                  </div>
+                </div>
+
+                <div class="field-group" data-wrap="rollNo">
+                  <label for="rollNo">Roll No.</label>
+                  <input type="text" id="rollNo" placeholder="e.g. 14" />
+                </div>
+
+                <div class="field-group" data-wrap="admissionNo">
+                  <label for="admissionNo">Admission / SR No.</label>
+                  <input type="text" id="admissionNo" placeholder="e.g. 2026/1042" />
+                </div>
+
+                <div class="field-group" data-wrap="dob">
+                  <label for="dob">Date of Birth</label>
+                  <input type="date" id="dob" />
+                </div>
+
+                <div class="field-group" data-wrap="bloodGroup">
+                  <label for="bloodGroup">Blood Group</label>
+                  <select id="bloodGroup">
+                    <option value="">Select</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                  </select>
+                </div>
+
+                <div class="field-group" data-wrap="gender">
+                  <label for="gender">Gender</label>
+                  <select id="gender">
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="field-group" data-wrap="house">
+                  <label for="house">House</label>
+                  <select id="house">
+                    <option value="">Select</option>
+                    <option value="Red">Red</option>
+                    <option value="Blue">Blue</option>
+                    <option value="Green">Green</option>
+                    <option value="Yellow">Yellow</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Parents & Contact -->
+            <div class="card form-section" id="secContact">
+              <h3 class="section-title">Parents &amp; Contact</h3>
+              <div class="form-grid">
+                <div class="field-group full-span" data-wrap="fatherName">
+                  <label for="fatherName">Father's Name</label>
+                  <input type="text" id="fatherName" placeholder="Father's full name" />
+                </div>
+
+                <div class="field-group full-span" data-wrap="motherName">
+                  <label for="motherName">Mother's Name</label>
+                  <input type="text" id="motherName" placeholder="Mother's full name" />
+                </div>
+
+                <div class="field-group full-span" data-wrap="guardianName">
+                  <label for="guardianName">Guardian Name</label>
+                  <input type="text" id="guardianName" placeholder="Local guardian (if any)" />
+                </div>
+
+                <div class="field-group" data-wrap="mobile">
+                  <label for="mobile">Mobile Number</label>
+                  <input type="tel" id="mobile" placeholder="10-digit mobile" />
+                </div>
+
+                <div class="field-group" data-wrap="emergencyPhone">
+                  <label for="emergencyPhone">Emergency Contact</label>
+                  <input type="tel" id="emergencyPhone" placeholder="Emergency phone" />
+                </div>
+
+                <div class="field-group full-span" data-wrap="address">
+                  <label for="address">Home Address</label>
+                  <input type="text" id="address" placeholder="House no., street, city - PIN" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Collapsible Extra Details -->
+            <details class="card extra-accordion" id="secExtra">
+              <summary class="accordion-summary">
+                <span>Extra Details (Transport, Hostel, IDs)</span>
+                <svg class="chevron-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </summary>
+              <div class="form-grid accordion-body">
+                <div class="field-group" data-wrap="transportMode">
+                  <label for="transportMode">Transport Mode</label>
+                  <select id="transportMode">
+                    <option value="">Select</option>
+                    <option value="School Bus">School Bus</option>
+                    <option value="Van">Van</option>
+                    <option value="Self / Walker">Self / Walker</option>
+                  </select>
+                </div>
+
+                <div class="field-group" data-wrap="busRoute">
+                  <label for="busRoute">Bus / Route No.</label>
+                  <input type="text" id="busRoute" placeholder="e.g. Bus #07" />
+                </div>
+
+                <div class="field-group full-span" data-wrap="pickupStop">
+                  <label for="pickupStop">Pickup / Drop Stop</label>
+                  <input type="text" id="pickupStop" placeholder="e.g. Shastri Chowk" />
+                </div>
+
+                <div class="field-group full-span" data-wrap="hostelDetails">
+                  <label for="hostelDetails">Hostel &amp; Room No.</label>
+                  <input type="text" id="hostelDetails" placeholder="e.g. Room 108" />
+                </div>
+
+                <div class="field-group full-span" data-wrap="medicalInfo">
+                  <label for="medicalInfo">Medical Info / Allergy</label>
+                  <input type="text" id="medicalInfo" placeholder="e.g. None" />
+                </div>
+
+                <div class="field-group" data-wrap="penId">
+                  <label for="penId">PEN / APAAR ID</label>
+                  <input type="text" id="penId" placeholder="Optional ID" />
+                </div>
+
+                <div class="field-group" data-wrap="aadhaarNo">
+                  <label for="aadhaarNo">Govt ID Ref</label>
+                  <input type="text" id="aadhaarNo" placeholder="Optional ID reference" autocomplete="off" />
+                </div>
+              </div>
+            </details>
+
+            <!-- Save / Clear Buttons -->
+            <div class="form-actions">
+              <button type="submit" id="saveStudentBtn" class="btn-primary">Save Student</button>
+              <button type="button" id="resetFormBtn" class="btn-secondary">Clear</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         TAB 2: SAVED STUDENTS LIST
+         ======================================================= -->
+    <section id="view-students" class="tab-view hidden">
+      <div class="list-header-bar">
+        <div>
+          <h2>Saved Students</h2>
+          <p class="muted-sub">
+            Total: <strong id="statTotalStudents">0</strong> • Showing: <strong id="statShowingStudents">0</strong>
           </p>
         </div>
+        <button type="button" id="addNewFromListBtn" class="btn-primary-sm">+ Add Student</button>
       </div>
-    </main>
-  </div>
 
-  <!-- Modal 1: Forgot Password & Login Help -->
-  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
-    <div class="modal-box">
+      <div class="search-filter-bar">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchStudentInput" placeholder="Search name, roll, adm no..." />
+        </div>
+        <select id="filterClass" aria-label="Filter by Class">
+          <option value="ALL">All Classes</option>
+        </select>
+      </div>
+
+      <ul id="studentNameList" class="student-list"></ul>
+    </section>
+
+    <!-- =======================================================
+         TAB 3: SCHOOL DETAILS & FIELD SWITCHES
+         ======================================================= -->
+    <section id="view-school" class="tab-view hidden">
+      <div class="school-settings-stack">
+        <form id="schoolConfigForm" class="card form-section">
+          <div class="section-head-row">
+            <div>
+              <h2 class="section-title-lg">School Details</h2>
+              <p class="muted-sub">Yahan change karte hi sabhi cards update ho jayenge</p>
+            </div>
+          </div>
+
+          <!-- Logo & Principal Sign Upload Row -->
+          <div class="asset-upload-grid">
+            <div class="asset-box">
+              <span class="asset-label">School Logo</span>
+              <input type="file" id="cfgSchoolLogoInput" accept="image/*" class="sr-only" />
+              <label for="cfgSchoolLogoInput" class="asset-drop">
+                <img id="cfgLogoPreview" class="asset-img hidden" alt="School Logo" />
+                <span id="cfgLogoPlaceholder" class="asset-placeholder">Tap to upload</span>
+              </label>
+              <button type="button" id="clearSchoolLogoBtn" class="btn-text-danger hidden">Remove</button>
+            </div>
+
+            <div class="asset-box">
+              <span class="asset-label">Principal Sign</span>
+              <input type="file" id="cfgPrincipalSignInput" accept="image/*" class="sr-only" />
+              <label for="cfgPrincipalSignInput" class="asset-drop">
+                <img id="cfgSignPreview" class="asset-img asset-img-contain hidden" alt="Principal Sign" />
+                <span id="cfgSignPlaceholder" class="asset-placeholder">Tap to upload</span>
+              </label>
+              <button type="button" id="clearSignBtn" class="btn-text-danger hidden">Remove</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group full-span">
+              <label for="cfgSchoolName">School Name</label>
+              <input type="text" id="cfgSchoolName" placeholder="e.g. St. Xavier's Public School" required />
+            </div>
+
+            <div class="field-group">
+              <label for="cfgSession">Session</label>
+              <input type="text" id="cfgSession" placeholder="e.g. 2026 - 2027" />
+            </div>
+
+            <div class="field-group">
+              <label for="cfgValidUpto">Valid Upto</label>
+              <input type="text" id="cfgValidUpto" placeholder="e.g. MARCH 2027" />
+            </div>
+
+            <div class="field-group full-span">
+              <label for="cfgBoardInfo">Board / Tagline</label>
+              <input type="text" id="cfgBoardInfo" placeholder="e.g. Affiliated to CBSE" />
+            </div>
+
+            <div class="field-group full-span">
+              <label for="cfgAddress">School Address &amp; Phone</label>
+              <input type="text" id="cfgAddress" placeholder="Full school address & contact" />
+            </div>
+
+            <div class="field-group full-span">
+              <label for="cfgClasses">Classes List (comma se alag karein)</label>
+              <input type="text" id="cfgClasses" placeholder="Nursery, LKG, UKG, Class 1, Class 2..." />
+            </div>
+
+            <div class="field-group full-span">
+              <label for="cfgSchoolTiming">School Timing (Back Side)</label>
+              <input type="text" id="cfgSchoolTiming" placeholder="08:00 AM - 02:00 PM" />
+            </div>
+
+            <div class="field-group full-span">
+              <label for="cfgReturnNotice">Return Notice (Back Side)</label>
+              <input type="text" id="cfgReturnNotice" placeholder="If found, please return to school office." />
+            </div>
+
+            <div class="field-group full-span">
+              <label for="cfgGeneralRules">General Rules (Back Side)</label>
+              <textarea id="cfgGeneralRules" rows="2" placeholder="Wearing ID card daily is compulsory."></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="saveSchoolConfigBtn" class="btn-primary">Save School Details</button>
+          </div>
+        </form>
+
+        <!-- Toggle Card & Form Fields -->
+        <div class="card form-section">
+          <h2 class="section-title-lg">Card Fields ON / OFF</h2>
+          <p class="muted-sub">Jo fields chahiye unko ON rakhein, baaki automatically hide ho jayengi</p>
+          <div id="fieldTogglesContainer" class="toggles-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <button type="button" class="nav-item active" data-tab="create">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+        <circle cx="9" cy="11" r="2"></circle>
+        <path d="M14 10h4"></path>
+        <path d="M14 14h4"></path>
+      </svg>
+      <span>Create</span>
+    </button>
+
+    <button type="button" class="nav-item" data-tab="students">
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span id="navStudentBadge" class="nav-badge hidden">0</span>
+      </div>
+      <span>Students</span>
+    </button>
+
+    <button type="button" class="nav-item" data-tab="school">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 21h18"></path>
+        <path d="M5 21V7l7-4 7 4v14"></path>
+        <path d="M9 21v-6h6v6"></path>
+      </svg>
+      <span>School</span>
+    </button>
+  </nav>
+
+  <!-- Student Profile Bottom-Sheet Modal -->
+  <div id="studentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalStudentTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
       <div class="modal-top">
-        <div>
-          <span class="modal-badge">SUPPORT &amp; ACCESS</span>
-          <h3 id="helpModalTitle">Password Reset &amp; Login Help</h3>
-        </div>
-        <button type="button" id="closeHelpModalBtn" class="btn-close" aria-label="Close">✕</button>
+        <h2 id="modalStudentTitle">Student Profile</h2>
+        <button type="button" id="closeModalBtn" class="btn-close" aria-label="Close">✕</button>
       </div>
-      <div class="modal-body">
-        <div class="help-item">
-          <strong>School Admin hain?</strong>
-          <p>Agar aapka password bhul gaye hain ya account blocked dikha raha hai, toh apne Super Admin (Agent) se contact karein.</p>
-        </div>
-        <div class="help-item">
-          <strong>Super Admin hain?</strong>
-          <p>Password reset ya account unblock karwane ke liye direct Main Owner se contact karein.</p>
-        </div>
-        <div class="help-item">
-          <strong>Main Owner hain?</strong>
-          <p>Neeche "Master Owner Setup" se apna Master Login email/password update kar sakte hain (Firebase connect hone ke baad email reset link bhi chalu ho jayega).</p>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" id="closeHelpModalFooterBtn" class="btn-secondary">Samajh Gaya</button>
-      </div>
+      <div id="modalStudentBody" class="modal-body"></div>
     </div>
   </div>
 
-  <!-- Modal 2: Master Owner Credential Setup -->
-  <div id="ownerSetupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setupModalTitle">
-    <div class="modal-box">
-      <div class="modal-top">
-        <div>
-          <span class="modal-badge badge-gold">OWNER CONFIG</span>
-          <h3 id="setupModalTitle">Set / Update Master Owner Login</h3>
-        </div>
-        <button type="button" id="closeSetupModalBtn" class="btn-close" aria-label="Close">✕</button>
-      </div>
+  <!-- Floating Toast Feedback -->
+  <div id="toastMsg" class="toast hidden" role="status" aria-live="polite"></div>
 
-      <form id="ownerSetupForm" class="modal-body">
-        <div class="input-group">
-          <label for="setupOwnerName">Owner Name *</label>
-          <input type="text" id="setupOwnerName" placeholder="e.g. Bhaiya Print Studio" required />
-        </div>
-
-        <div class="input-group">
-          <label for="setupOwnerEmail">Master Login Email *</label>
-          <input type="email" id="setupOwnerEmail" placeholder="e.g. owner@idcardstudio.in" required />
-        </div>
-
-        <div class="input-group">
-          <label for="setupOwnerPassword">Master Login Password * (Min 6 chars)</label>
-          <input type="text" id="setupOwnerPassword" placeholder="Strong password set karein" required />
-        </div>
-
-        <p id="setupStatusMsg" class="setup-status" role="status"></p>
-
-        <div class="modal-footer">
-          <button type="submit" class="btn-primary">Save Owner Login</button>
-          <button type="button" id="cancelSetupModalBtn" class="btn-secondary">Cancel</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
+  <!-- Real Scannable Vector QR Generator Library -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="script.js"></script>
+  <script src="billing.js"></script>
 </body>
 </html>
